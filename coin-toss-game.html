@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101426" />
+  <title>Flip — Coin Toss Game</title>
+  <style>
+    :root {
+      --bg: #0c1020;
+      --panel: rgba(23, 29, 52, .82);
+      --panel-2: #1a2140;
+      --line: rgba(255,255,255,.09);
+      --text: #f4f5ff;
+      --muted: #9da6c5;
+      --purple: #9585ff;
+      --purple-2: #7062ee;
+      --gold: #f8c96a;
+      --green: #63dfb0;
+      --red: #ff7b93;
+      --shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 14% 10%, rgba(112,98,238,.20), transparent 35%),
+        radial-gradient(ellipse at 88% 85%, rgba(44,194,164,.11), transparent 34%),
+        var(--bg);
+      padding: 28px 18px 38px;
+    }
+    button { font: inherit; }
+    .app { width: min(1080px, 100%); margin: 0 auto; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:26px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark {
+      width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+      color:#17172a; font-size:22px; font-weight:900;
+      background:linear-gradient(145deg,#ffe39b,#e7a93b); box-shadow:0 8px 24px rgba(231,169,59,.22);
+    }
+    .brand-name { font-size:18px; font-weight:800; letter-spacing:.2px; }
+    .brand-tag { color:var(--muted); font-size:12px; margin-top:2px; }
+    .header-pill { display:flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid var(--line); border-radius:999px; color:#c8cce0; background:rgba(255,255,255,.035); font-size:12px; }
+    .live-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); }
+    .hero { text-align:center; margin:16px auto 24px; }
+    .eyebrow { color:var(--purple); text-transform:uppercase; letter-spacing:2.4px; font-size:11px; font-weight:800; }
+    h1 { font-size:clamp(32px,5vw,48px); margin:9px 0 8px; letter-spacing:-1.7px; line-height:1.05; }
+    .subtitle { color:var(--muted); margin:0; font-size:14px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr); gap:18px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); backdrop-filter:blur(16px); }
+    .game-panel { padding:24px; overflow:hidden; }
+    .section-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .section-title { font-size:14px; font-weight:800; letter-spacing:.2px; }
+    .round-badge { border:1px solid var(--line); border-radius:999px; color:#c4c9df; padding:7px 11px; font-size:11px; }
+    .coin-stage {
+      min-height:270px; margin:8px 0 2px; display:grid; place-items:center; position:relative;
+      perspective:900px; isolation:isolate;
+    }
+    .coin-stage::before { content:""; width:210px; height:34px; border-radius:50%; background:rgba(0,0,0,.35); filter:blur(16px); position:absolute; bottom:23px; z-index:-1; }
+    .coin-wrap { width:172px; height:172px; transform-style:preserve-3d; position:relative; }
+    .coin {
+      width:100%; height:100%; position:relative; transform-style:preserve-3d;
+      border-radius:50%; transition:transform 1.25s cubic-bezier(.18,.75,.18,1);
+      filter:drop-shadow(0 20px 22px rgba(0,0,0,.28));
+    }
+    .coin.flipping { animation: toss 1.32s cubic-bezier(.18,.75,.18,1) both; }
+    @keyframes toss {
+      0% { transform:translateY(0) rotateY(0) rotateX(0); }
+      28% { transform:translateY(-75px) rotateY(500deg) rotateX(160deg) scale(1.04); }
+      65% { transform:translateY(-35px) rotateY(1120deg) rotateX(340deg) scale(1.02); }
+      100% { transform:translateY(0) rotateY(1800deg) rotateX(360deg); }
+    }
+    .coin-face {
+      position:absolute; inset:0; display:grid; place-items:center; border-radius:50%; backface-visibility:hidden;
+      border:8px double #b87a24; color:#7a4a12;
+      background:radial-gradient(circle at 35% 27%,#fff0b8 0,#f7d477 27%,#e9b64f 60%,#c9892c 100%);
+      box-shadow:inset 0 0 0 3px rgba(255,247,205,.58),inset 0 -8px 14px rgba(132,75,18,.22);
+    }
+    .coin-face::before { content:""; position:absolute; inset:12px; border:2px solid rgba(140,83,20,.45); border-radius:50%; }
+    .coin-face.back { transform:rotateY(180deg); }
+    .coin-symbol { font-family:Georgia,serif; font-weight:900; font-size:68px; line-height:1; text-shadow:0 2px 0 rgba(255,255,255,.35); }
+    .coin-label { position:absolute; bottom:31px; font-size:9px; font-weight:900; letter-spacing:2.2px; }
+    .coin-face .coin-symbol { transform:translateY(-9px); }
+    .coin-edge { position:absolute; inset:0; border-radius:50%; background:repeating-conic-gradient(#b77a24 0 2deg,#f5d27c 2deg 4deg); transform:translateZ(-6px); }
+    .result-line { min-height:26px; text-align:center; font-weight:800; font-size:17px; margin:0 0 18px; }
+    .result-line.subtle { color:var(--muted); font-weight:600; font-size:13px; }
+    .result-line.win { color:var(--green); }
+    .result-line.lose { color:var(--red); }
+    .choice-label { color:var(--muted); text-align:center; font-size:12px; margin-bottom:10px; }
+    .choices { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:410px; margin:0 auto 16px; }
+    .choice {
+      display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid var(--line); border-radius:15px;
+      padding:13px 12px; color:#d9dcf0; background:rgba(255,255,255,.035); cursor:pointer; transition:.2s ease;
+    }
+    .choice:hover { border-color:rgba(149,133,255,.6); transform:translateY(-2px); }
+    .choice.selected { border-color:var(--purple); background:rgba(149,133,255,.14); box-shadow:0 0 0 3px rgba(149,133,255,.10); color:#fff; }
+    .choice-icon { font-size:22px; }
+    .choice span:last-child { font-size:13px; font-weight:800; }
+    .actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+    .btn { border:0; border-radius:14px; padding:13px 22px; cursor:pointer; font-weight:850; font-size:13px; transition:transform .18s,filter .18s,opacity .18s; }
+    .btn:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.08); }
+    .btn:active:not(:disabled) { transform:translateY(0); }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .btn-primary { color:#17152d; background:linear-gradient(135deg,#b7aaff,#8272f5); box-shadow:0 10px 24px rgba(130,114,245,.22); min-width:180px; }
+    .btn-secondary { color:#d9dcf0; border:1px solid var(--line); background:rgba(255,255,255,.045); }
+    .helper { text-align:center; color:#7f89aa; font-size:11px; margin:13px 0 0; }
+    .side { display:grid; gap:16px; }
+    .stats-panel { padding:20px; }
+    .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+    .stat { padding:14px; background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:15px; }
+    .stat-label { color:var(--muted); font-size:11px; }
+    .stat-value { font-size:25px; font-weight:900; letter-spacing:-.6px; margin-top:5px; }
+    .stat-value.purple { color:#b2a6ff; }
+    .stat-value.gold { color:var(--gold); }
+    .distribution { margin-top:18px; }
+    .bar-row { display:grid; grid-template-columns:62px 1fr 28px; align-items:center; gap:9px; margin-top:12px; font-size:11px; color:#c3c8dd; }
+    .bar-track { height:8px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; }
+    .bar-fill { height:100%; width:0%; border-radius:99px; transition:width .35s ease; background:linear-gradient(90deg,#9d8cff,#6f60e9); }
+    .bar-fill.tails { background:linear-gradient(90deg,#f7d47f,#d99d3c); }
+    .history-panel { padding:20px; }
+    .history-list { display:grid; gap:8px; margin-top:13px; max-height:190px; overflow:auto; }
+    .history-item { display:flex; justify-content:space-between; align-items:center; padding:9px 10px; background:rgba(255,255,255,.035); border-radius:11px; color:#cdd1e5; font-size:11px; }
+    .history-left { display:flex; align-items:center; gap:8px; }
+    .mini-coin { width:23px; height:23px; border-radius:50%; display:grid; place-items:center; font-size:12px; color:#744714; background:linear-gradient(145deg,#ffe7a0,#d99c3c); }
+    .history-result { font-weight:800; }
+    .history-result.win { color:var(--green); }
+    .history-result.lose { color:var(--red); }
+    .empty { color:#7882a3; font-size:12px; text-align:center; padding:15px 0; }
+    .footer { color:#6f7898; text-align:center; font-size:11px; margin-top:19px; }
+    .toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:11px 16px; border:1px solid var(--line); border-radius:12px; color:#fff; background:#242b49; box-shadow:var(--shadow); font-size:12px; transition:.25s; z-index:5; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    button:focus-visible { outline:3px solid rgba(149,133,255,.65); outline-offset:3px; }
+    @media (max-width:780px) { .layout { grid-template-columns:1fr; } .side { grid-template-columns:1fr 1fr; } }
+    @media (max-width:560px) {
+      body { padding:18px 12px 28px; }
+      header { margin-bottom:20px; }
+      .header-pill { font-size:10px; padding:8px 10px; }
+      .game-panel { padding:18px 14px; }
+      .coin-stage { min-height:245px; }
+      .coin-wrap { width:154px; height:154px; }
+      .coin-symbol { font-size:60px; }
+      .side { grid-template-columns:1fr; }
+      .stats-grid { gap:8px; }
+      .stat { padding:12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">F</div>
+        <div><div class="brand-name">FLIP</div><div class="brand-tag">A little game of chance</div></div>
+      </div>
+      <div class="header-pill"><span class="live-dot"></span> Fair coin · 50 / 50 odds</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Heads or tails?</div>
+      <h1>Call it. Flip it. Win it.</h1>
+      <p class="subtitle">Pick a side and see where the coin lands.</p>
+    </section>
+
+    <main class="layout">
+      <section class="panel game-panel" aria-label="Coin toss game">
+        <div class="section-top">
+          <div class="section-title">THE COIN TOSS</div>
+          <div class="round-badge" id="roundBadge">ROUND 01</div>
+        </div>
+
+        <div class="coin-stage" aria-live="polite">
+          <div class="coin-wrap">
+            <div class="coin" id="coin" aria-label="Coin showing heads">
+              <div class="coin-edge"></div>
+              <div class="coin-face front"><div class="coin-symbol">H</div><div class="coin-label">HEADS</div></div>
+              <div class="coin-face back"><div class="coin-symbol">T</div><div class="coin-label">TAILS</div></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="result-line subtle" id="resultLine">Choose heads or tails to make your call.</p>
+        <div class="choice-label">MAKE YOUR PICK</div>
+        <div class="choices" role="group" aria-label="Choose heads or tails">
+          <button class="choice" id="headsBtn" type="button" aria-pressed="false"><span class="choice-icon">☀️</span><span>HEADS</span></button>
+          <button class="choice" id="tailsBtn" type="button" aria-pressed="false"><span class="choice-icon">🌙</span><span>TAILS</span></button>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="flipBtn" type="button" disabled>↗ &nbsp; FLIP THE COIN</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button">Reset game</button>
+        </div>
+        <p class="helper">Each flip is independent. Pick your side before every toss.</p>
+      </section>
+
+      <aside class="side">
+        <section class="panel stats-panel">
+          <div class="section-title">YOUR STATS</div>
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-label">TOTAL FLIPS</div><div class="stat-value" id="totalFlips">0</div></div>
+            <div class="stat"><div class="stat-label">YOUR WINS</div><div class="stat-value purple" id="wins">0</div></div>
+            <div class="stat"><div class="stat-label">WIN RATE</div><div class="stat-value gold" id="winRate">0%</div></div>
+            <div class="stat"><div class="stat-label">BEST STREAK</div><div class="stat-value" id="bestStreak">0</div></div>
+          </div>
+          <div class="distribution">
+            <div class="section-title" style="font-size:12px">COIN DISTRIBUTION</div>
+            <div class="bar-row"><span>Heads</span><div class="bar-track"><div class="bar-fill" id="headsBar"></div></div><strong id="headsCount">0</strong></div>
+            <div class="bar-row"><span>Tails</span><div class="bar-track"><div class="bar-fill tails" id="tailsBar"></div></div><strong id="tailsCount">0</strong></div>
+          </div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="section-top"><div class="section-title">RECENT FLIPS</div><div class="round-badge" id="historyCount">0 / 8</div></div>
+          <div class="history-list" id="historyList"><div class="empty">Your flips will show up here.</div></div>
+        </section>
+      </aside>
+    </main>
+    <div class="footer">Made for fun. Every toss has an equal chance of landing on either side.</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'flipCoinGameStats_v1';
+      const $ = (id) => document.getElementById(id);
+      const coin = $('coin');
+      const headsBtn = $('headsBtn');
+      const tailsBtn = $('tailsBtn');
+      const flipBtn = $('flipBtn');
+      const resultLine = $('resultLine');
+      const toast = $('toast');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let state = {
+        total: 0, wins: 0, heads: 0, tails: 0, currentStreak: 0,
+        bestStreak: 0, history: [], round: 0, choice: null
+      };
+      let busy = false;
+      let toastTimer;
+      let audioContext = null;
+
+      function loadStats() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && typeof saved === 'object') {
+            ['total','wins','heads','tails','currentStreak','bestStreak','round'].forEach(key => {
+              if (Number.isInteger(saved[key]) && saved[key] >= 0) state[key] = saved[key];
+            });
+            if (Array.isArray(saved.history)) state.history = saved.history.slice(0, 8).filter(item => item && ['Heads','Tails'].includes(item.result) && ['win','lose'].includes(item.outcome));
+          }
+        } catch (_) { /* Storage may be unavailable; game remains playable. */ }
+      }
+      function saveStats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            total: state.total, wins: state.wins, heads: state.heads, tails: state.tails,
+            currentStreak: state.currentStreak, bestStreak: state.bestStreak,
+            history: state.history, round: state.round
+          }));
+        } catch (_) { /* Storage may be disabled or full. */ }
+      }
+      function randomBit() {
+        try {
+          if (window.crypto && window.crypto.getRandomValues) {
+            const value = new Uint8Array(1);
+            window.crypto.getRandomValues(value);
+            return value[0] & 1;
+          }
+        } catch (_) { /* Use Math.random if crypto is unavailable. */ }
+        return Math.random() < 0.5 ? 0 : 1;
+      }
+      function choose(side) {
+        if (busy) return;
+        state.choice = side;
+        headsBtn.classList.toggle('selected', side === 'Heads');
+        tailsBtn.classList.toggle('selected', side === 'Tails');
+        headsBtn.setAttribute('aria-pressed', String(side === 'Heads'));
+        tailsBtn.setAttribute('aria-pressed', String(side === 'Tails'));
+        flipBtn.disabled = false;
+        resultLine.className = 'result-line subtle';
+        resultLine.textContent = side + ' selected. Ready to flip?';
+      }
+      function playTone(frequency, duration = 0.11, type = 'sine') {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          audioContext = audioContext || new AudioCtx();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(frequency, audioContext.currentTime);
+          gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.07, audioContext.currentTime + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+          osc.connect(gain); gain.connect(audioContext.destination);
+          osc.start(); osc.stop(audioContext.currentTime + duration + 0.02);
+        } catch (_) { /* Audio is an optional enhancement. */ }
+      }
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+      function render() {
+        $('totalFlips').textContent = state.total;
+        $('wins').textContent = state.wins;
+        $('winRate').textContent = state.total ? Math.round(state.wins / state.total * 100) + '%' : '0%';
+        $('bestStreak').textContent = state.bestStreak;
+        $('headsCount').textContent = state.heads;
+        $('tailsCount').textContent = state.tails;
+        const totalSides = state.heads + state.tails;
+        $('headsBar').style.width = totalSides ? (state.heads / totalSides * 100) + '%' : '0%';
+        $('tailsBar').style.width = totalSides ? (state.tails / totalSides * 100) + '%' : '0%';
+        $('roundBadge').textContent = 'ROUND ' + String(state.round + 1).padStart(2, '0');
+        $('historyCount').textContent = Math.min(state.total, 8) + ' / 8';
+        const list = $('historyList');
+        if (!state.history.length) {
+          list.innerHTML = '<div class="empty">Your flips will show up here.</div>';
+        } else {
+          list.innerHTML = state.history.map((item, index) => `
+            <div class="history-item">
+              <div class="history-left"><span class="mini-coin">${item.result === 'Heads' ? 'H' : 'T'}</span><span>Flip ${Math.max(1, state.total - index)} · ${item.result}</span></div>
+              <span class="history-result ${item.outcome}">${item.outcome === 'win' ? 'You won' : 'Miss'}</span>
+            </div>`).join('');
+        }
+      }
+      function showCoinSide(result) {
+        // A full Y rotation returns the coin to heads; an extra half-turn shows tails.
+        const turns = 5;
+        const finalAngle = result === 'Heads' ? 360 * turns : 360 * turns + 180;
+        coin.style.transform = `rotateY(${finalAngle}deg)`;
+        coin.setAttribute('aria-label', 'Coin showing ' + result);
+      }
+      function flip() {
+        if (busy || !state.choice) return;
+        busy = true;
+        flipBtn.disabled = true;
+        headsBtn.disabled = true;
+        tailsBtn.disabled = true;
+        headsBtn.style.opacity = '.55';
+        tailsBtn.style.opacity = '.55';
+        resultLine.className = 'result-line subtle';
+        resultLine.textContent = 'The coin is in the air…';
+
+        const result = randomBit() === 0 ? 'Heads' : 'Tails';
+        const won = result === state.choice;
+        coin.classList.remove('flipping');
+        // Force reflow so the animation can be replayed on consecutive tosses.
+        void coin.offsetWidth;
+        if (!reducedMotion) coin.classList.add('flipping');
+        playTone(540, .10, 'triangle');
+
+        const finish = () => {
+          coin.classList.remove('flipping');
+          showCoinSide(result);
+          state.total++;
+          state.round++;
+          if (result === 'Heads') state.heads++; else state.tails++;
+          if (won) {
+            state.wins++;
+            state.currentStreak++;
+            state.bestStreak = Math.max(state.bestStreak, state.currentStreak);
+            resultLine.className = 'result-line win';
+            resultLine.textContent = `It's ${result}! You called it — nice one!`;
+            playTone(790, .18, 'sine');
+          } else {
+            state.currentStreak = 0;
+            resultLine.className = 'result-line lose';
+            resultLine.textContent = `It's ${result}. Not this time — try again!`;
+            playTone(230, .18, 'sine');
+          }
+          state.history.unshift({ result, outcome: won ? 'win' : 'lose' });
+          state.history = state.history.slice(0, 8);
+          state.choice = null;
+          headsBtn.classList.remove('selected');
+          tailsBtn.classList.remove('selected');
+          headsBtn.setAttribute('aria-pressed', 'false');
+          tailsBtn.setAttribute('aria-pressed', 'false');
+          headsBtn.disabled = false;
+          tailsBtn.disabled = false;
+          headsBtn.style.opacity = '';
+          tailsBtn.style.opacity = '';
+          flipBtn.disabled = true;
+          busy = false;
+          saveStats();
+          render();
+        };
+        setTimeout(finish, reducedMotion ? 40 : 1320);
+      }
+      function reset() {
+        if (busy) return;
+        state = { total:0, wins:0, heads:0, tails:0, currentStreak:0, bestStreak:0, history:[], round:0, choice:null };
+        coin.style.transition = 'none';
+        coin.style.transform = 'rotateY(0deg)';
+        void coin.offsetWidth;
+        coin.style.transition = '';
+        coin.setAttribute('aria-label', 'Coin showing heads');
+        headsBtn.classList.remove('selected'); tailsBtn.classList.remove('selected');
+        headsBtn.setAttribute('aria-pressed','false'); tailsBtn.setAttribute('aria-pressed','false');
+        headsBtn.disabled = false; tailsBtn.disabled = false;
+        headsBtn.style.opacity = ''; tailsBtn.style.opacity = '';
+        flipBtn.disabled = true;
+        resultLine.className = 'result-line subtle';
+        resultLine.textContent = 'Choose heads or tails to make your call.';
+        saveStats(); render(); showToast('Game stats reset');
+      }
+
+      headsBtn.addEventListener('click', () => choose('Heads'));
+      tailsBtn.addEventListener('click', () => choose('Tails'));
+      flipBtn.addEventListener('click', flip);
+      $('resetBtn').addEventListener('click', reset);
+      loadStats(); render();
+    })();
+  </script>
+</body>
+</html>
